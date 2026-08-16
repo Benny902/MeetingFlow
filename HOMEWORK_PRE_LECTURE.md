@@ -57,13 +57,22 @@ Open the following files and read them carefully. No changes needed yet.
 1. If you wanted to verify that a `Published` meeting gets `badge-published` and
    a `Draft` meeting gets `badge-draft` — what would you need to set up?
 
+   **My answer:** A full meeting entity and `MemoryRouter` because it has
+   `Link to=/meetings/`.
+
 2. In `RegistrationsEndpoints.cs`, the registration timestamp is
    `DateTimeOffset.UtcNow`. If you wrote a test that checks the timestamp,
    would it be deterministic? Why or why not?
 
+   **My answer:** No, because now changes and the data the test tests against
+   is not changing, so a result from today can be different from tomorrow.
+
 3. `MeetingDetailsPage.tsx` fetches data with `fetchMeeting(id)`, computes the
    average rating, and renders everything. If you only want to test the average
    rating calculation, what is the minimum setup you would need?
+
+   **My answer:** Now I need mocked fetch, `MemoryRouter`, and a full meeting. If
+   extracted, I only need the ratings.
 
 ---
 
@@ -165,9 +174,18 @@ render(
 ### Questions to think about while working
 
 - How many fields did you have to fake just to test the badge?
+
+  **My answer:** 11 fields. Only `status` matters.
+
 - Could you test the badge logic without rendering React at all?
+
+  **My answer:** Yes, if the logic was a separate function.
+
 - If someone changes the badge logic, would your test catch it?
   What if they change the CSS class but not the text?
+
+  **My answer:** Yes. If only the CSS class changes, `toHaveClass` will catch it
+  even if the text stays the same.
 
 ---
 
@@ -190,10 +208,22 @@ In your `MeetingFlow.Api.Tests` project, write a test class that verifies:
 **You will run into problems. That is expected.** Write down what blocks you:
 
 - Can you call the endpoint logic without starting the web server?
+
+  **My answer:** No. The logic is inside the endpoint lambda.
+
 - Can you test the validation without hitting the real database?
+
+  **My answer:** Not directly. It needs `MeetingFlowDbContext`, and the
+  validation does not exist yet.
+
 - Can you control what `DateTimeOffset.UtcNow` returns?
+
+  **My answer:** No. It uses the real system clock.
+
 - If you could extract the validation into a separate method/class,
   what would its signature look like?
+
+  **My answer:** `string Validate(string status, int registrationCount, int capacity)`
 
 **Sketch it out** — even pseudocode or comments are valuable. Example:
 
@@ -205,6 +235,17 @@ In your `MeetingFlow.Api.Tests` project, write a test class that verifies:
 // Assert.Equal("Rejected", result);
 //
 // But I can't because... [write why]
+```
+
+### My sketch
+
+```csharp
+var result = Validate("Draft", 0, 100);
+
+Assert.Equal("Rejected", result);
+
+// I can't because the validation is not extracted,
+// and the endpoint directly uses the database and UtcNow.
 ```
 
 ---
@@ -237,6 +278,14 @@ Try to test this calculation without rendering the page.
 1. **Your test files** (even if they don't work or are incomplete)
 2. **Your answers** to the reflection questions in Parts 1, 3, and 4
 3. **A list of things that were hard** — these are exactly what the lecture covers
+
+### Things that were hard
+
+- Creating a full `Meeting` just to test the badge.
+- Needing `MemoryRouter` because of `Link`.
+- Testing logic that is inside a React component.
+- The endpoint lambda directly uses the database and `UtcNow`.
+- The registration validation does not exist yet.
 
 We will review common patterns for making code testable, and you will see how
 the same components can be restructured so the logic becomes trivial to test
