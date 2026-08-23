@@ -45,3 +45,5 @@ app.MapPost("/scheduling/check-capacity", (CheckCapacityRequest request) =>
 });
 
 app.Run();
+
+public sealed class SchedulingEngineEntryPoint;

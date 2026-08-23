@@ -50,11 +50,11 @@ Before writing tests, think about how you would fill out this table:
 
 | Area | Proposed test level | Entry point | What should be real? | What can be replaced? |
 | --- | --- | --- | --- | --- |
-| Scheduling rules |  |  |  |  |
-| Data persistence |  |  |  |  |
-| Registration orchestration |  |  |  |  |
-| Notification delivery |  |  |  |  |
-| Complete registration flow |  |  |  |  |
+| Scheduling rules | <span style="color: cyan">Component</span> | <span style="color: cyan">SchedulingEngine HTTP API</span> | <span style="color: cyan">SchedulingEngine</span> | <span style="color: cyan">Nothing</span> |
+| Data persistence | <span style="color: cyan">Component</span> | <span style="color: cyan">DataAccessor HTTP API</span> | <span style="color: cyan">DataAccessor + PostgreSQL</span> | <span style="color: cyan">Other services</span> |
+| Registration orchestration | <span style="color: cyan">Component</span> | <span style="color: cyan">RegistrationsManager HTTP API</span> | <span style="color: cyan">RegistrationsManager</span> | <span style="color: cyan">DataAccessor, SchedulingEngine, RabbitMQ</span> |
+| Notification delivery | <span style="color: cyan">Integration</span> | <span style="color: cyan">RegistrationsManager POST /registrations</span> | <span style="color: cyan">RegistrationsManager, RabbitMQ, NotificationsAccessor, PostgreSQL</span> | <span style="color: cyan">DataAccessor and SchedulingEngine</span> |
+| Complete registration flow | <span style="color: cyan">System</span> | <span style="color: cyan">Gateway POST /registrations</span> | <span style="color: cyan">All services, PostgreSQL, and RabbitMQ</span> | <span style="color: cyan">Nothing</span> |
 
 ---
 
@@ -70,6 +70,16 @@ First identify the selected service's responsibility and choose behaviors that
 give useful confidence in that responsibility. Decide which dependencies should
 remain real, which may be controlled or replaced, and what observable result
 will prove the behavior.
+
+### <span style="color: cyan">My component-test choice</span>
+
+- <span style="color: cyan">Service: SchedulingEngine.</span>
+- <span style="color: cyan">Behaviors: available/full capacity and negative-value validation.</span>
+- <span style="color: cyan">Real: the complete SchedulingEngine HTTP application.</span>
+- <span style="color: cyan">Replaced: nothing; this service has no external dependencies.</span>
+- <span style="color: cyan">Evidence: HTTP status and the returned capacity result.</span>
+
+<span style="color: cyan">We component-tested one complete microservice through HTTP. Routing, JSON serialization, validation, and scheduling logic are real, but unrelated services and Docker are not started.</span>
 
 ---
 
@@ -88,6 +98,16 @@ compatible?**
 
 Do not start the complete MeetingFlow system for this test. Components unrelated
 to the selected integration should remain outside its boundary.
+
+### <span style="color: cyan">My targeted integration</span>
+
+- <span style="color: cyan">Boundary: RegistrationsManager's real SchedulingEngineClient to the real SchedulingEngine HTTP API.</span>
+- <span style="color: cyan">Question: are the production client and server compatible?</span>
+- <span style="color: cyan">Real: the Manager client, HTTP request/response, SchedulingEngine, and shared contract.</span>
+- <span style="color: cyan">Outside the boundary: Gateway, DataAccessor, PostgreSQL, RabbitMQ, and unrelated services.</span>
+- <span style="color: cyan">Lifecycle: WebApplicationFactory starts and stops SchedulingEngine in memory.</span>
+
+<span style="color: cyan">We integration-tested the real RegistrationsManager HTTP client against the real SchedulingEngine. WebApplicationFactory starts the service automatically, so Docker and a manually running backend are not needed. The test proves that both sides agree on the URL and JSON contract.</span>
 
 ---
 
@@ -112,5 +132,24 @@ environment, prepare the scenario, observe the result, and handle the data.
 
 Do not repeat every component-test scenario here. One critical happy path is
 enough to prove that the deployed system works together.
+
+### <span style="color: cyan">My backend system test</span>
+
+- <span style="color: cyan">Entry point: Gateway HTTP API.</span>
+- <span style="color: cyan">Flow: create a unique attendee, choose a Published meeting, and create a registration.</span>
+- <span style="color: cyan">Persistence proof: read the registration again through Gateway.</span>
+- <span style="color: cyan">Notification proof: poll NotificationsAccessor until the RabbitMQ-created notification contains the registration ID.</span>
+- <span style="color: cyan">Real: all backend services, PostgreSQL, and RabbitMQ through Docker Compose.</span>
+- <span style="color: cyan">Data handling: every run uses a unique attendee email.</span>
+- <span style="color: cyan">Lifecycle: start Docker Compose, run the system test, then stop Docker Compose.</span>
+
+---
+
+## <span style="color: cyan">Test pyramid summary</span>
+
+- <span style="color: cyan">Unit: tested isolated average-rating logic with no infrastructure.</span>
+- <span style="color: cyan">Component: tested one complete SchedulingEngine service through HTTP.</span>
+- <span style="color: cyan">Integration: tested the real Manager client with the real SchedulingEngine.</span>
+- <span style="color: cyan">System: tested the complete registration and notification flow through Docker.</span>
 
 ---
