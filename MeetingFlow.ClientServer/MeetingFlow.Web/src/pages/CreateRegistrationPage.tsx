@@ -54,7 +54,7 @@ export default function CreateRegistrationPage() {
 
   return (
     <>
-      <h1>Register for an Meeting</h1>
+      <h1>Register for a Meeting</h1>
 
       <div className="warning-box">
         <strong>Educational Note:</strong> This form posts a Registration entity directly to the API. A malicious user
@@ -71,8 +71,8 @@ export default function CreateRegistrationPage() {
 
       <form onSubmit={handleSubmit} style={{ maxWidth: 500 }}>
         <div className="field">
-          <label>Meeting</label>
-          <select value={meetingId} onChange={(e) => setMeetingId(e.target.value)} required>
+          <label htmlFor="meeting">Meeting</label>
+          <select id="meeting" value={meetingId} onChange={(e) => setMeetingId(e.target.value)} required>
             <option value="">-- Select Meeting --</option>
             {meetings
               .filter((ev) => ev.status === "Published")
@@ -85,18 +85,30 @@ export default function CreateRegistrationPage() {
         </div>
 
         <div className="field">
-          <label>Your Name</label>
-          <input type="text" value={attendeeName} onChange={(e) => setAttendeeName(e.target.value)} required />
+          <label htmlFor="attendee-name">Your Name</label>
+          <input
+            id="attendee-name"
+            type="text"
+            value={attendeeName}
+            onChange={(e) => setAttendeeName(e.target.value)}
+            required
+          />
         </div>
 
         <div className="field">
-          <label>Your Email</label>
-          <input type="email" value={attendeeEmail} onChange={(e) => setAttendeeEmail(e.target.value)} required />
+          <label htmlFor="attendee-email">Your Email</label>
+          <input
+            id="attendee-email"
+            type="email"
+            value={attendeeEmail}
+            onChange={(e) => setAttendeeEmail(e.target.value)}
+            required
+          />
         </div>
 
         <div className="field">
-          <label>Ticket Type</label>
-          <select value={ticketType} onChange={(e) => setTicketType(e.target.value)}>
+          <label htmlFor="ticket-type">Ticket Type</label>
+          <select id="ticket-type" value={ticketType} onChange={(e) => setTicketType(e.target.value)}>
             <option value="General">General</option>
             <option value="VIP">VIP</option>
             <option value="Early Bird">Early Bird</option>

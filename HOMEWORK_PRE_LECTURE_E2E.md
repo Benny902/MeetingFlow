@@ -101,6 +101,10 @@ Open these files and read them. No changes yet.
 3. Both of the things you just noticed are visible in a browser inside a minute.
    Why do you think neither has been caught?
 
+1. <span style="color: cyan">No — catalogue: all; dashboard: future Published.</span>
+2. <span style="color: cyan">No — missing htmlFor and id.</span>
+3. <span style="color: cyan">No E2E coverage.</span>
+
 ---
 
 ## Part 2 — Playwright in five minutes (~5 minutes)
@@ -181,6 +185,8 @@ Restart the API (`dotnet run` does not hot-reload) and run the test again.
 
 **Question:** could a unit test have caught this? A component test? Say precisely what
 would have to change for each to be possible.
+
+<span style="color: cyan">Unit: extracted filter. Component: controlled database + API.</span>
 
 ---
 
@@ -266,6 +272,10 @@ Wire up all four fields in `CreateRegistrationPage.tsx`:
 2. What would break this test if someone reordered the meeting dropdown?
 3. What would go wrong if the test used a fixed email instead of a generated one? Try it.
 
+1. <span style="color: cyan">Yes — semantic locators catch accessibility issues.</span>
+2. <span style="color: cyan">Reordering changes index 1.</span>
+3. <span style="color: cyan">A fixed email can cause collisions.</span>
+
 ---
 
 ## Tips
@@ -310,6 +320,8 @@ meeting). Should that work? Argue either way.
 3. **Written answers** to the reflection questions in Parts 1, 3 and 4
 4. **One sentence** answering this: *how did you know these were the things worth
    testing?* You were told. That is the question the lecture is about.
+
+<span style="color: cyan">Critical flows across UI, API, and database.</span>
 
 ---
 
