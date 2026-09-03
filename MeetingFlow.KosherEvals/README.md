@@ -15,6 +15,8 @@ The local file is ignored by Git.
 
 From the repository root in PowerShell:
 
+(The original web app does not need to be running because the evaluator calls the assessment service directly.)
+
 ```powershell
 dotnet run --project .\MeetingFlow.KosherEvals\MeetingFlow.KosherEvals.csproj
 ```

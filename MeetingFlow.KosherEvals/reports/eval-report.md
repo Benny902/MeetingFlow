@@ -2,7 +2,7 @@
 
 - Run date: 2026-09-03T12:06:05.0760549+00:00
 - Evaluated model: `openai/gpt-oss-20b`
-- Judge model: `openai/gpt-oss-20b`
+- Judge model: `openai/gpt-oss-120b`
 - Passing cases: 4/5
 - Average score: 4.60/5
 
